@@ -162,3 +162,16 @@
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
 }
+
+/* Documentation app prose */
+.docs-app .prose ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+}
+.docs-app .prose ol {
+  list-style-type: decimal;
+  padding-left: 1.25rem;
+}
+.docs-app .prose p {
+  margin: 0.25em 0;
+}
