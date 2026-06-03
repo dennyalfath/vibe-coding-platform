@@ -1,7 +1,6 @@
 'use client'
 
 import { DocumentationOverview } from '@/components/docs/documentation-overview'
-import { MeetingNotesSection } from '@/components/docs/meeting-notes-section'
 import { RevisionHistorySection } from '@/components/docs/revision-history-section'
 import { ActivityLogPanel } from '@/components/docs/activity-log-panel'
 import { RightSidebarToc } from '@/components/docs/right-sidebar-toc'
@@ -18,16 +17,7 @@ export function MenuPageView({
   menu: MenuItem
   onOpenRevision: (revisionId: string) => void
 }) {
-  const toc = extractTocFromPage([
-    'overview',
-    'meeting-notes',
-    'revision-history',
-  ])
-
-  const revisionOptions = menu.revisions.map((r) => ({
-    id: r.id,
-    label: `R${r.number}: ${r.title}`,
-  }))
+  const toc = extractTocFromPage(['overview', 'revision-history'])
 
   return (
     <div className="flex min-h-0 flex-1">
@@ -48,12 +38,6 @@ export function MenuPageView({
               moduleName={module.name}
               menuName={menu.name}
               documentation={menu.documentation}
-            />
-            <MeetingNotesSection
-              moduleId={module.id}
-              menuId={menu.id}
-              notes={menu.meetingNotes}
-              revisionOptions={revisionOptions}
             />
             <RevisionHistorySection
               moduleId={module.id}

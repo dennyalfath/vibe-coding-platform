@@ -7,12 +7,10 @@ import { Breadcrumbs } from '@/components/docs/breadcrumbs'
 import { DocumentationOverview } from '@/components/docs/documentation-overview'
 import { MeetingNotesSection } from '@/components/docs/meeting-notes-section'
 import { RevisionHistorySection } from '@/components/docs/revision-history-section'
-import { RevisionContentEditor } from '@/components/docs/revision-content-editor'
 import { FeedbackChecklist } from '@/components/docs/feedback-checklist'
-import { ActivityLogPanel } from '@/components/docs/activity-log-panel'
 import { RightSidebarToc } from '@/components/docs/right-sidebar-toc'
 import { StatusBadge } from '@/components/docs/status-badge'
-import { extractTocFromContent, extractTocFromPage } from '@/lib/docs/utils'
+import { extractTocFromPage } from '@/lib/docs/utils'
 import type { MenuItem, Module, Revision } from '@/lib/docs/types'
 import { useDocsStore } from '@/lib/docs/store'
 
@@ -29,19 +27,15 @@ export function RevisionDetailView({
   onBack: () => void
   onOpenRevision: (id: string) => void
 }) {
-  const updateRevisionContent = useDocsStore((s) => s.updateRevisionContent)
   const publishRevision = useDocsStore((s) => s.publishRevision)
   const updateRevision = useDocsStore((s) => s.updateRevision)
 
-  const pageToc = extractTocFromPage([
+  const toc = extractTocFromPage([
     'overview',
     'meeting-notes',
     'revision-history',
-    'revision-content',
     'feedback-checklist',
   ])
-  const contentToc = extractTocFromContent(revision.content)
-  const toc = [...pageToc, ...contentToc]
 
   const revisionOptions = menu.revisions.map((r) => ({
     id: r.id,
@@ -141,29 +135,12 @@ export function RevisionDetailView({
               onOpenRevision={onOpenRevision}
             />
 
-            <section id="revision-content" className="scroll-mt-24">
-              <h3 className="mb-4 text-lg font-semibold">Revision Content</h3>
-              <RevisionContentEditor
-                blocks={revision.content}
-                onChange={(content) =>
-                  updateRevisionContent(
-                    module.id,
-                    menu.id,
-                    revision.id,
-                    content
-                  )
-                }
-              />
-            </section>
-
             <FeedbackChecklist
               moduleId={module.id}
               menuId={menu.id}
               revisionId={revision.id}
               items={revision.feedbackItems}
             />
-
-            <ActivityLogPanel />
           </div>
         </div>
       </div>
