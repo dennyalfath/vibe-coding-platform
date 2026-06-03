@@ -2,6 +2,20 @@ import type { NextConfig } from 'next'
 import { withBotId } from 'botid/next/config'
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      {
+        source: '/docs',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/docs/:path*',
+        destination: '/:path*',
+        permanent: true,
+      },
+    ]
+  },
   webpack(config) {
     config.module.rules.push({
       test: /\.md/,

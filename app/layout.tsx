@@ -1,4 +1,5 @@
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
+import { ThemeProvider } from 'next-themes'
 import { ChatProvider } from '@/lib/chat-context'
 import { CommandLogsStream } from '@/components/commands-logs/commands-logs-stream'
 import { ErrorMonitor } from '@/components/error-monitor/error-monitor'
@@ -9,8 +10,9 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import './globals.css'
 
-const title = 'OSS Vibe Coding Platform'
-const description = `This is a demo of an end-to-end coding platform where the user can enter text prompts, and the agent will create a full stack application. It uses Vercel's AI Cloud services like Sandbox for secure code execution, AI Gateway for GPT-5 and other models support, Fluid Compute for efficient rendering and streaming, and it's built with Next.js and the AI SDK.`
+const title = 'Design Team Documentation'
+const description =
+  'Internal documentation for product teams — design reviews, meeting notes, revisions, and feedback.'
 
 export const metadata: Metadata = {
   title,
@@ -38,13 +40,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
-        <Suspense fallback={null}>
-          <NuqsAdapter>
-            <ChatProvider>
-              <ErrorMonitor>{children}</ErrorMonitor>
-            </ChatProvider>
-          </NuqsAdapter>
-        </Suspense>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+          <Suspense fallback={null}>
+            <NuqsAdapter>
+              <ChatProvider>
+                <ErrorMonitor>{children}</ErrorMonitor>
+              </ChatProvider>
+            </NuqsAdapter>
+          </Suspense>
+        </ThemeProvider>
         <Toaster />
         <CommandLogsStream />
         <SandboxState />

@@ -43,7 +43,7 @@ export function DocsApp() {
   const showRevisionDetail = Boolean(module && menu && revision)
 
   return (
-    <div className="flex h-screen flex-col bg-background text-foreground">
+    <div className="docs-app flex h-screen flex-col bg-background text-foreground">
       <DocsHeader
         onNavigate={(modId, menId) => navigate(modId, menId)}
         onCreateNew={() => setCreateOpen(true)}
