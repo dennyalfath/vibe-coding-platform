@@ -21,7 +21,9 @@ export const PRIORITY_COLORS = {
 
 export function formatDate(date: string) {
   try {
-    return new Date(date).toLocaleDateString('en-US', {
+    const parsed = new Date(date)
+    if (Number.isNaN(parsed.getTime())) return date
+    return parsed.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
