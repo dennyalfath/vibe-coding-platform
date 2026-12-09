@@ -17,6 +17,7 @@ import { StatusBadge } from '@/components/docs/status-badge'
 import { formatDate } from '@/lib/docs/utils'
 import type { DocumentationMeta, DocStatus } from '@/lib/docs/types'
 import { useDocsStore } from '@/lib/docs/store'
+import { track } from '@/lib/docs/analytics'
 
 export function DocumentationOverview({
   moduleId,
@@ -36,7 +37,16 @@ export function DocumentationOverview({
   const [draft, setDraft] = useState(documentation)
 
   const save = () => {
+    const wasEmpty = !documentation.description?.trim()
+    const changed = draft.description !== documentation.description
     updateDocumentation(moduleId, menuId, draft)
+    if (changed) {
+      track('menu_description_edited', {
+        module_id: moduleId,
+        menu_id: menuId,
+        is_first_edit: wasEmpty,
+      })
+    }
     setEditing(false)
   }
 
