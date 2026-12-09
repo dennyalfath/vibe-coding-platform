@@ -18,6 +18,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { useDocsStore } from '@/lib/docs/store'
+import { track } from '@/lib/docs/analytics'
 
 export function CreateNewDialog({
   open,
@@ -33,18 +34,32 @@ export function CreateNewDialog({
   const [moduleId, setModuleId] = useState(modules[0]?.id ?? '')
   const [menuName, setMenuName] = useState('')
 
+  // Dipanggil saat dialog ditutup tanpa membuat menu (Cancel, Esc, klik luar).
+  const dismiss = () => {
+    track('dialog_dismissed', { step: 'menu_create' })
+    onOpenChange(false)
+  }
+
   const handleCreate = () => {
-    if (!moduleId || !menuName.trim()) return
+    if (!moduleId || !menuName.trim()) {
+      track('menu_create_failed', {
+        reason: !moduleId ? 'no_module' : 'empty_name',
+      })
+      return
+    }
     addMenu(moduleId, menuName.trim())
     const mod = useDocsStore.getState().modules.find((m) => m.id === moduleId)
     const newMenu = mod?.menus[mod.menus.length - 1]
-    if (newMenu) onCreated(moduleId, newMenu.id)
+    if (newMenu) {
+      track('menu_created', { module_id: moduleId, menu_id: newMenu.id })
+      onCreated(moduleId, newMenu.id)
+    }
     setMenuName('')
     onOpenChange(false)
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(o) => (o ? onOpenChange(o) : dismiss())}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Create New Documentation</DialogTitle>
@@ -79,7 +94,7 @@ export function CreateNewDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" onClick={dismiss}>
             Cancel
           </Button>
           <Button onClick={handleCreate}>Create</Button>
