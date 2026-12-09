@@ -1,5 +1,6 @@
 'use client'
 
+import { track } from '@/lib/docs/analytics'
 import { useCallback, useMemo, useState } from 'react'
 import { useQueryState } from 'nuqs'
 import { DocsHeader } from '@/components/docs/docs-header'
@@ -46,7 +47,10 @@ export function DocsApp() {
     <div className="docs-app flex h-screen flex-col bg-background text-foreground">
       <DocsHeader
         onNavigate={(modId, menId) => navigate(modId, menId)}
-        onCreateNew={() => setCreateOpen(true)}
+        onCreateNew={() => {
+          track('menu_create_started', { module_count: modules.length })
+          setCreateOpen(true)
+        }}
       />
       <div className="flex min-h-0 flex-1">
         <LeftSidebar
