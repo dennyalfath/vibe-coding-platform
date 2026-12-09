@@ -32,6 +32,7 @@ import { PRIORITY_COLORS, formatDate } from '@/lib/docs/utils'
 import type { DocStatus, FeedbackItem, Priority } from '@/lib/docs/types'
 import { generateId } from '@/lib/docs/sample-data'
 import { useDocsStore } from '@/lib/docs/store'
+import { track, checkTaskCompleted } from '@/lib/docs/analytics'
 import { cn } from '@/lib/utils'
 
 export function FeedbackChecklist({
@@ -101,6 +102,13 @@ export function FeedbackChecklist({
       updateFeedbackItem(moduleId, menuId, revisionId, editing.id, editing)
     } else {
       addFeedbackItem(moduleId, menuId, revisionId, editing)
+      track('feedback_item_added', {
+        module_id: moduleId,
+        menu_id: menuId,
+        revision_id: revisionId,
+        priority: editing.priority,
+      })
+      checkTaskCompleted(moduleId, menuId, revisionId, 'feedback')
     }
     setDialogOpen(false)
   }
