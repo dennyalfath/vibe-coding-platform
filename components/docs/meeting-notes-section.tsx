@@ -26,6 +26,7 @@ import { formatDate } from '@/lib/docs/utils'
 import type { MeetingNote } from '@/lib/docs/types'
 import { generateId } from '@/lib/docs/sample-data'
 import { useDocsStore } from '@/lib/docs/store'
+import { track, checkTaskCompleted } from '@/lib/docs/analytics'
 
 const emptyNote = (): MeetingNote => ({
   id: generateId('mn'),
@@ -45,9 +46,11 @@ export function MeetingNotesSection({
   menuId,
   notes,
   revisionOptions,
+  revisionId,
 }: {
   moduleId: string
   menuId: string
+  revisionId: string
   notes: MeetingNote[]
   revisionOptions: { id: string; label: string }[]
 }) {
@@ -89,6 +92,12 @@ export function MeetingNotesSection({
       updateMeetingNote(moduleId, menuId, editing.id, editing)
     } else {
       addMeetingNote(moduleId, menuId, editing)
+      track('meeting_note_added', {
+        module_id: moduleId,
+        menu_id: menuId,
+        revision_id: revisionId,
+      })
+      checkTaskCompleted(moduleId, menuId, revisionId, 'note')
     }
     setDialogOpen(false)
     setEditing(null)
