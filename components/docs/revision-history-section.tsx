@@ -27,6 +27,7 @@ import { formatDate } from '@/lib/docs/utils'
 import type { Revision } from '@/lib/docs/types'
 import { generateId } from '@/lib/docs/sample-data'
 import { useDocsStore } from '@/lib/docs/store'
+import { track } from '@/lib/docs/analytics'
 
 export function RevisionHistorySection({
   moduleId,
@@ -61,6 +62,7 @@ export function RevisionHistorySection({
   }, [revisions, filter])
 
   const openCreate = () => {
+    track('revision_started', { module_id: moduleId, menu_id: menuId })
     const nextNum =
       revisions.reduce((max, r) => Math.max(max, r.number), 0) + 1
     setEditing({
@@ -80,13 +82,39 @@ export function RevisionHistorySection({
   }
 
   const save = () => {
-    if (!editing?.title?.trim() || !editing.id) return
+    if (!editing?.title?.trim() || !editing.id) {
+      track('revision_save_failed', {
+        module_id: moduleId,
+        menu_id: menuId,
+        reason: 'empty_title',
+      })
+      return
+    }
     const full = editing as Revision
     const exists = revisions.some((r) => r.id === full.id)
     if (exists) {
       updateRevision(moduleId, menuId, full.id, full)
     } else {
       addRevision(moduleId, menuId, full)
+      track('revision_created', {
+        module_id: moduleId,
+        menu_id: menuId,
+        revision_id: full.id,
+        has_description: Boolean(full.description?.trim()),
+      })
+    }
+    setDialogOpen(false)
+  }
+
+  // Dialog "New Revision" ditutup tanpa Save (Cancel, Esc, klik luar).
+  const dismiss = () => {
+    const isNew = editing?.id && !revisions.some((r) => r.id === editing.id)
+    if (isNew) {
+      track('dialog_dismissed', {
+        step: 'revision',
+        module_id: moduleId,
+        menu_id: menuId,
+      })
     }
     setDialogOpen(false)
   }
@@ -204,7 +232,7 @@ export function RevisionHistorySection({
         </div>
       )}
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog open={dialogOpen} onOpenChange={(o) => (o ? setDialogOpen(true) : dismiss())}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
@@ -232,7 +260,7 @@ export function RevisionHistorySection({
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>
+            <Button variant="outline" onClick={dismiss}>
               Cancel
             </Button>
             <Button onClick={save}>Save</Button>
