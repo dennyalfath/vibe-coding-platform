@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import { ArrowLeft, Save, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -13,6 +14,7 @@ import { StatusBadge } from '@/components/docs/status-badge'
 import { extractTocFromPage } from '@/lib/docs/utils'
 import type { MenuItem, Module, Revision } from '@/lib/docs/types'
 import { useDocsStore } from '@/lib/docs/store'
+import { track } from '@/lib/docs/analytics'
 
 export function RevisionDetailView({
   module,
@@ -29,6 +31,14 @@ export function RevisionDetailView({
 }) {
   const publishRevision = useDocsStore((s) => s.publishRevision)
   const updateRevision = useDocsStore((s) => s.updateRevision)
+
+  useEffect(() => {
+    track('revision_opened', {
+      module_id: module.id,
+      menu_id: menu.id,
+      revision_id: revision.id,
+    })
+  }, [module.id, menu.id, revision.id])
 
   const toc = extractTocFromPage([
     'overview',
@@ -126,6 +136,7 @@ export function RevisionDetailView({
               menuId={menu.id}
               notes={menu.meetingNotes}
               revisionOptions={revisionOptions}
+              revisionId={revision.id}
             />
 
             <RevisionHistorySection
